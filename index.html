@@ -985,7 +985,7 @@ body { background:#eef1f6; }
 
       </table>
     </div>
-    <div class="note">% = Ejec. ÷ Prog. del mes · Frente a la meta a la fecha: <span class="pG">≥ meta</span> <span class="pY">85–99% de la meta</span> <span class="pR">&lt;85% de la meta</span></div>
+    <div class="note">% = Ejec. ÷ Prog. del mes calendario (del 1 a fin de mes) · Meta a la fecha = día ÷ días del mes = <b id="seg-meta-cal">—</b> · Frente a esa meta: <span class="pG">≥ meta</span> <span class="pY">85–99% de la meta</span> <span class="pR">&lt;85% de la meta</span></div>
   </div>
 
   <!-- PRODUCCIÓN con desplegable -->
@@ -2883,6 +2883,7 @@ id="alm-modal" onclick="if(event.target===this)closeAlm()">
       <table class="dtbl" style="min-width:640px">
         <thead><tr>
           <th style="text-align:left">Tipo Material</th>
+          <th style="text-align:left;width:70px">Código</th>
           <th style="text-align:left">Material</th>
           <th style="text-align:center;width:44px">Und.</th>
           <th style="text-align:right;width:80px">Stock Actual</th>
@@ -6255,9 +6256,14 @@ function renderSeguridad(apiData) {
       });
     }
   }
-  // Obtener Meta a la fecha del periodo activo
-  const metaEl = document.getElementById('meta-lb');
-  const metaPct = metaEl ? parseFloat(metaEl.textContent) || 43 : 43;
+  // Meta a la fecha de Seguridad: su control es por mes calendario (del 1 al último día del mes),
+  // no por período contable. Meta = día del mes ÷ días del mes.
+  const _fSeg = document.getElementById('hdr-fecha-sel')?.value || '';
+  const _dSeg = _fSeg ? parseFechaHdr(_fSeg) : new Date();
+  const _diasMesSeg = new Date(_dSeg.getFullYear(), _dSeg.getMonth() + 1, 0).getDate();
+  const metaPct = Math.round(_dSeg.getDate() / _diasMesSeg * 100);
+  { const el = document.getElementById('seg-meta-cal');
+    if (el) { el.textContent = metaPct + '%'; el.title = _dSeg.getDate() + ' de ' + _diasMesSeg + ' días del mes'; } }
 
   const sv = (id, v) => { const el=document.getElementById(id); if(el) el.textContent=v; };
   sv('seg-meta-pct', metaPct + '%');
@@ -7208,12 +7214,13 @@ function buildAvPerCharts(dias, resumen) {
 
 // ALMACEN – semáforo por Indicador (días de cobertura): >25 verde · 10–25 ámbar · <10 o sin stock rojo
 const almSem = m => (m.ind === null || m.ind < 10) ? 'R' : (m.ind <= 25 ? 'Y' : 'G');
-const _almPill = m => { const s = almSem(m); const t = (m.ind === null || !m.stock) ? 'Sin stock' : m.ind.toLocaleString('es-PE', {minimumFractionDigits:1, maximumFractionDigits:1});
+const _almPill = m => { const s = almSem(m); const t = (m.ind === null || !m.stock) ? 'Sin stock' : m.ind.toLocaleString('es-PE', {maximumFractionDigits:1});
   return '<span class="p' + s + '">' + t + '</span>'; };
 const _almN = (n, d) => (n === null || n === undefined) ? '—' : n.toLocaleString('es-PE', {maximumFractionDigits: d ?? 2});
 const _almOrd = (a, b) => (a.ind ?? -1) - (b.ind ?? -1) || String(a.tipo).localeCompare(String(b.tipo));
 function _almFila(m, card) {
   return '<tr><td style="text-align:left;font-size:9px;color:var(--t3);white-space:nowrap">' + (m.tipo || '—') + '</td>'
+    + (card ? '' : '<td class="mono" style="text-align:left;font-size:9px;color:var(--t3)">' + (m.codigo || '—') + '</td>')
     + '<td style="text-align:left;font-weight:600;font-size:10px;min-width:170px">' + (m.mat || '—') + '</td>'
     + '<td class="mono" style="text-align:center;font-size:9px">' + (m.um || '—') + '</td>'
     + '<td class="mono" style="text-align:right">' + _almN(m.stock) + '</td>'
@@ -7223,7 +7230,8 @@ function _almFila(m, card) {
 }
 // Familia: mismo material que solo cambia de número (N°03, (LP) 13 ...)
 function _almFam(mat) {
-  let s = String(mat || '').toUpperCase().replace(/\bDETONAD\.\s*/g, 'DETONADOR ');
+  let s = String(mat || '').toUpperCase().replace(/\bDETONAD\.\s*/g, 'DETONADOR ')
+    .replace(/(\d+(?:\.\d*[1-9])?)\.?0*\s*M\b/g, '$1M');                 // 2.40 M → 2.4M
   const nums = [];
   s = s.replace(/\s*N\s*°\s*(\d{1,2})\b/g, (_, n) => { nums.push(n); return ' '; })
        .replace(/(\((?:LP|MS)\))\s+(\d{1,2})(?=\s|$)/g, (_, a, n) => { nums.push(n); return a + ' '; });
@@ -7279,7 +7287,7 @@ async function cargarAlmacenDesdeAPI(fecha) {
       const stock = _almNum(m.stock ?? m.stock_act), consumo = _almNum(m.consumo);
       let ind = _almNum(m.indicador);
       if (ind === null && stock && consumo) ind = Math.round(stock / consumo * 3000) / 100;
-      return { tipo: m.tipo || '', mat: m.material || m.mat || '', um: m.um || '', stock, consumo, dias: _almNum(m.dias), ind };
+      return { tipo: m.tipo || '', codigo: m.codigo || '', mat: m.material || m.mat || '', um: m.um || '', stock, consumo, dias: _almNum(m.dias), ind };
     });
     window._almRows = rows; window._almFecha = data.fecha || '';
     renderAlmacen(rows);
@@ -7580,7 +7588,7 @@ async function cargarRRHH(fecha) {
 function openAlm() {
   document.getElementById('alm-modal').classList.add('open');
   if (window._almRows?.length) renderAlmDet();
-  else { const tb = document.getElementById('tb-alm-det'); if (tb) tb.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:14px;color:var(--t3)">Cargando...</td></tr>';
+  else { const tb = document.getElementById('tb-alm-det'); if (tb) tb.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:14px;color:var(--t3)">Cargando...</td></tr>';
     cargarAlmacenDesdeAPI(document.getElementById('hdr-fecha-sel')?.value || '').then(renderAlmDet); }
 }
 function closeAlm(){document.getElementById("alm-modal")?.classList.remove("open");}
@@ -7600,7 +7608,7 @@ function renderAlmDet() {
   const rows = src.filter(m => (!fT || m.tipo === fT) && (!fS || almSem(m) === fS)).sort(_almOrd);
   set('alm-f-n', rows.length + ' de ' + src.length + ' materiales');
   tbody.innerHTML = rows.length ? rows.map(m => _almFila(m)).join('')
-    : '<tr><td colspan="7" style="text-align:center;color:var(--t3);padding:12px">Sin datos</td></tr>';
+    : '<tr><td colspan="8" style="text-align:center;color:var(--t3);padding:12px">Sin datos</td></tr>';
 }
 
 // RB TUMI
