@@ -1491,31 +1491,37 @@ body { background:#eef1f6; }
       <span class="ct">PAD – Lixiviación en pozas</span>
       <div class="ch-r"><span class="csub">Act. <span id="pad-act-fecha">—</span></span><button class="ch-btn" onclick="openPAD()">Ver detalle</button></div>
     </div>
-    <div class="tw"><table class="tbl" id="tbl-pad" style="width:100%">
+    <div class="tw"><table class="tbl" id="tbl-pad">
       <thead>
-        <tr>
-          <th style="text-align:left">Ingreso de mineral</th>
-          <th style="text-align:center">Avance de pozas</th>
-          <th style="text-align:center">Avance diario</th>
-          <th style="text-align:center">Avance acumulado</th>
-          <th style="text-align:center">Pozas evacuadas</th>
-          <th style="text-align:center">PLS (m³)</th>
-          <th style="text-align:left">Observaciones</th>
-        </tr>
+        <tr><th rowspan="2">Concepto</th><th colspan="3">Día</th><th colspan="3">Acumulado período PAD</th><th>Prog. período</th><th>% período</th></tr>
+        <tr><th>Prog.</th><th>Ejec.</th><th>% Día</th><th>Prog.</th><th>Ejec.</th><th>% Acum</th><th></th><th></th></tr>
       </thead>
       <tbody>
         <tr>
-          <td id="pad-ingreso">—</td>
-          <td class="mono" style="text-align:center" id="pad-poza">—</td>
-          <td class="mono" style="text-align:center" id="pad-av-dia">—</td>
-          <td class="mono" style="text-align:center;font-weight:700" id="pad-av-acum">—</td>
-          <td class="mono" style="text-align:center" id="pad-evac">—</td>
-          <td class="mono" style="text-align:center" id="pad-pls">—</td>
-          <td style="font-size:10px;color:var(--t2)" id="pad-obs">—</td>
+          <td style="text-align:left">Mineral procesado (t)<div style="font-size:9px;color:var(--t3)" id="pad-m-sub">—</div></td>
+          <td class="mono" id="pad-m-pd">—</td>
+          <td class="mono" id="pad-m-ed">—</td>
+          <td><span class="pN" id="pad-m-pctd">—</span></td>
+          <td class="mono" id="pad-m-pa">—</td>
+          <td class="mono" id="pad-m-ea" style="font-weight:700">—</td>
+          <td><span class="pN" id="pad-m-pcta">—</span></td>
+          <td class="mono" id="pad-m-pp">—</td>
+          <td><span class="pN" id="pad-m-pctp">—</span></td>
+        </tr>
+        <tr>
+          <td style="text-align:left">Au recuperado (g)<div style="font-size:9px;color:var(--t3)" id="pad-a-sub">—</div></td>
+          <td class="mono" id="pad-a-pd">—</td>
+          <td class="mono" id="pad-a-ed">—</td>
+          <td><span class="pN" id="pad-a-pctd">—</span></td>
+          <td class="mono" id="pad-a-pa">—</td>
+          <td class="mono" id="pad-a-ea" style="font-weight:700">—</td>
+          <td><span class="pN" id="pad-a-pcta">—</span></td>
+          <td class="mono" id="pad-a-pp">—</td>
+          <td><span class="pN" id="pad-a-pctp">—</span></td>
         </tr>
       </tbody>
     </table></div>
-    <div class="note">Avance diario = 1 poza ÷ 19 pozas programadas del mes (5.26%) · Avance acumulado desde el inicio del período · PLS = solución rica del día (m³)</div>
+    <div class="note">Período PAD <b id="pad-per">—</b> · Prog. Día = Prog. período ÷ días del período · Mineral = volquetes × <span id="pad-tv">20</span> t (sin balanza) · Au = solución (m³) × ley PLS (g/m³) × % absorción · <span class="pG">≥100%</span> <span class="pY">95–99%</span> <span class="pR">&lt;95%</span></div>
   </div>
 </div>
 
@@ -2795,20 +2801,37 @@ body { background:#eef1f6; }
 
 <!-- MODAL MANTENIMIENTO -->
 <div class="mwrap" id="pad-modal" onclick="if(event.target===this)closePAD()">
-  <div class="modal" style="max-width:1000px">
+  <div class="modal" style="max-width:1080px">
     <div class="mhead">
       <span class="mtitle">PAD – Lixiviación en pozas &nbsp;·&nbsp; <span id="pad-modal-rango">—</span></span>
       <button class="mclose" onclick="closePAD()">&#10005;</button>
     </div>
-    <div class="mscroll" style="padding:12px 16px">
-      <table class="dtbl" style="min-width:760px">
+    <div style="padding:10px 16px 0;display:flex;gap:8px;align-items:center;font-size:10px;color:var(--t3)">
+      Período <select class="mf-sel" id="pad-f-per" onchange="renderPADDet()"></select>
+    </div>
+    <div class="mscroll" style="padding:8px 16px 12px">
+      <div style="font-size:9px;font-weight:700;color:var(--nv);text-transform:uppercase;letter-spacing:1px;margin:2px 0 6px">Resumen por período</div>
+      <table class="dtbl" style="min-width:760px;margin-bottom:14px">
         <thead><tr>
-          <th>Fecha</th><th>Ingreso de mineral</th><th style="text-align:center">Avance de pozas</th>
-          <th style="text-align:center">Avance diario</th><th style="text-align:center">Avance acumulado</th>
-          <th style="text-align:center">Pozas evacuadas</th><th style="text-align:right">PLS (m³)</th><th>Observaciones</th>
+          <th>Período</th><th>Del – al</th>
+          <th style="text-align:right">Mineral prog. (t)</th><th style="text-align:right">Mineral ejec. (t)</th><th style="text-align:center">%</th>
+          <th style="text-align:right">Au prog. (g)</th><th style="text-align:right">Au ejec. (g)</th><th style="text-align:center">%</th>
         </tr></thead>
-        <tbody id="pad-det-body"><tr><td colspan="8" style="text-align:center;color:var(--t3)">Sin datos</td></tr></tbody>
+        <tbody id="pad-per-body"></tbody>
       </table>
+      <div style="font-size:9px;font-weight:700;color:var(--nv);text-transform:uppercase;letter-spacing:1px;margin:2px 0 6px">Detalle diario</div>
+      <table class="dtbl" style="min-width:900px">
+        <thead><tr>
+          <th>Fecha</th><th style="text-align:center">Volquetes</th><th>Procedencia</th>
+          <th style="text-align:right">Mineral (t)</th><th style="text-align:right">Mineral acum. (t)</th>
+          <th style="text-align:right">Solución (m³)</th><th style="text-align:right">Ley PLS (g/m³)</th><th style="text-align:right">Absorción %</th>
+          <th style="text-align:right">Au (g)</th><th style="text-align:right">Au acum. (g)</th>
+        </tr></thead>
+        <tbody id="pad-det-body"><tr><td colspan="10" style="text-align:center;color:var(--t3)">Sin datos</td></tr></tbody>
+      </table>
+    </div>
+    <div style="padding:5px 14px;font-size:10px;color:var(--t3);border-top:1px solid var(--bd);background:var(--bg)">
+      Mineral = volquetes × t por volquete (sin balanza) · Au recuperado = oro depositado en carbón: solución (m³) × ley PLS (g/m³) × % absorción · Prog. acumulado = Prog. período × días transcurridos ÷ días del período
     </div>
   </div>
 </div>
@@ -3046,8 +3069,11 @@ id="alm-modal" onclick="if(event.target===this)closeAlm()">
       <div><strong>Z23 / SR</strong> — Zona 23 / Santa Rosa</div>
       <div><strong>Recup.%</strong> — Recuperación metalúrgica</div>
       <div><strong>PAD</strong> — Lixiviación del mineral en pozas con solución de cianuro</div>
+      <div><strong>Período PAD</strong> — Del 18 al 17 del mes siguiente (distinto al período de los demás reportes)</div>
       <div><strong>PLS</strong> — Solución rica (con oro disuelto) que sale de las pozas</div>
-      <div><strong>Poza evacuada</strong> — Poza ya lixiviada que se descarga</div>
+      <div><strong>Ley PLS</strong> — Gramos de oro por m³ de solución rica</div>
+      <div><strong>Absorción %</strong> — Parte del oro de la solución que queda en el carbón</div>
+      <div><strong>Au recuperado</strong> — Oro depositado en el carbón (g)</div>
       <div><strong>Chancado · Molienda · Cianuración</strong> — Etapas del proceso en Planta Beneficio</div>
       <div style="grid-column:1/-1;font-size:9px;font-weight:700;color:var(--nv);text-transform:uppercase;letter-spacing:1px;margin-top:6px;border-bottom:1px solid var(--bd)">Izaje y Volquete</div>
       <div><strong>Skip</strong> — Balde de izaje que sube el material por el pique</div>
@@ -3165,7 +3191,7 @@ const APPSCRIPT_URL_SEG_SIV_TKL    = 'https://script.google.com/macros/s/AKfycby
 const APPSCRIPT_URL_SEG_SIV_CV     = 'https://script.google.com/macros/s/AKfycbyTK4s1v7H1zXwc3lNI9btT3r7VmF-PFima-9IKl_kdfDpvwfgfEf4fr-uLvM1e9CMKYQ/exec';
 const APPSCRIPT_URL_SEG_CORIMAYO   = 'https://script.google.com/macros/s/AKfycbzOCvtyaMgmcPOpEU9H44XP9UKj5BEthrQQjyKe2CjijvNmf70lzPduyPV5_tvcU2Zx/exec'; // Corimayo (Chulbe) Seguridad
 const APPSCRIPT_URL_ALM = 'https://script.google.com/macros/s/AKfycbwO-n6nSodHviw8sLf-GzTKKAvn8bCPMT8wQTR3lFsdpA5cKJTrw57zVc6QmIorpmbF/exec'; // Almacén: libro ALMACEN_SOTRAMI
-const APPSCRIPT_URL_PAD  = 'https://script.google.com/macros/s/AKfycbxZ4AYhhNKvM8WVKsC5aX0ngvpzR_U0uexuLq2Y9Flsg5so_UjGQJDn0EVILtiZv_TxxQ/exec'; // PAD: pegar aquí la URL /exec del Apps Script del libro PAD_SOTRAMI
+const APPSCRIPT_URL_PAD  = 'https://script.google.com/macros/s/AKfycbxZ4AYhhNKvM8WVKsC5aX0ngvpzR_U0uexuLq2Y9Flsg5so_UjGQJDn0EVILtiZv_TxxQ/exec'; // PAD: libro PAD_SOTRAMI (pestañas MINERAL y CARBON)
 const APPSCRIPT_URL_MANT = 'https://script.google.com/macros/s/AKfycbxITbH2SqU_Q-SWFKzWn14cJktHvJaT2G_btaeSrwWRPsP63Xpibc5l23s2XLTFzbJ2/exec'; // ← Implementar SOTRAMI_appscript_mantto.js en MANTTO_SOTRAMI → MANTTO // ← Pegar URL de Mantenimiento cuando esté implementado
 
 // PALETA CORPORATIVA SOTRAMI
@@ -8702,72 +8728,140 @@ function segTab(id, btn) {
 
 
 
-// PAD – Lixiviación en pozas (Apps Script del libro PAD_SOTRAMI, hoja PAD)
-let _padData = [], _padFecha = '';
+// PAD – Lixiviación en pozas (Apps Script del libro PAD_SOTRAMI: pestañas MINERAL y CARBON)
+// Período PAD propio (por defecto del 18 al 17), distinto al período de los demás reportes.
+let _pad = null, _padFecha = '';
 const _padKey = f => { const p = String(f||'').split('/'); return p.length === 3 ? p[2]+p[1].padStart(2,'0')+p[0].padStart(2,'0') : ''; };
-function _padIngreso(r) {
-  if (!r) return '—';
-  if (!r.volquetes) return r.sin_carga ? 'Sin carga' : '—';
-  const cnt = {}; (r.ingresos || []).forEach(x => { cnt[x] = (cnt[x] || 0) + 1; });
-  return r.volquetes + (r.volquetes === 1 ? ' volquete' : ' volquetes') + ' · ' +
-    Object.entries(cnt).map(([k, n]) => n > 1 ? k + ' ×' + n : k).join(', ');
+const _padDate = f => { const p = String(f||'').split('/'); return new Date(+p[2], +p[1]-1, +p[0]); };
+const _padDias = (a, b) => Math.round((_padDate(b) - _padDate(a)) / 864e5) + 1;
+const _padN = (v, d) => (v === null || v === undefined || v === '') ? '—' : (+v).toLocaleString('es-PE', {maximumFractionDigits: d ?? 0});
+const _padPctCls = (e, p) => !p ? 'pN' : e/p >= 1 ? 'pG' : e/p >= 0.95 ? 'pY' : 'pR';
+const _padCorto = f => String(f||'').slice(0,5);
+function _padPeriodo(sel) {
+  const k = _padKey(sel), per = (_pad && _pad.periodos) || [];
+  const p = per.find(x => _padKey(x.inicio) <= k && k <= _padKey(x.fin));
+  if (p) return p;
+  const par = (_pad && _pad.parametros) || { dia_inicio: 18, meta_mineral: 2200, meta_au: 3300 };
+  const [d, m, y] = sel.split('/').map(Number), di = par.dia_inicio;
+  let mf = d >= di ? m + 1 : m, yf = y; if (mf === 13) { mf = 1; yf++; }
+  const f2 = x => String(x.getDate()).padStart(2,'0') + '/' + String(x.getMonth()+1).padStart(2,'0') + '/' + x.getFullYear();
+  const MES = ['ENERO','FEBRERO','MARZO','ABRIL','MAYO','JUNIO','JULIO','AGOSTO','SETIEMBRE','OCTUBRE','NOVIEMBRE','DICIEMBRE'];
+  return { periodo: MES[mf-1] + ' ' + yf, inicio: f2(new Date(yf, mf-2, di)), fin: f2(new Date(yf, mf-1, di-1)),
+           meta_mineral: par.meta_mineral, meta_au: par.meta_au };
 }
-const _padPct  = v => (v === null || v === undefined || v === '') ? '—' : (+v).toFixed(2) + '%';
-const _padNum  = v => (v === null || v === undefined || v === '') ? '—' : (+v).toLocaleString('es-PE', {maximumFractionDigits: 1});
-const _padPoza = (txt, n) => n ? 'Poza N° ' + n : (txt || '—');
 async function cargarPAD(fecha) {
   _padFecha = fecha || document.getElementById('hdr-fecha-sel')?.value || _padFecha;
   if (!APPSCRIPT_URL_PAD) return;
   try {
     const r = await fetch(APPSCRIPT_URL_PAD + '?accion=todo');
     const j = await r.json();
-    if (j?.ok) _padData = j.registros || [];
+    if (j?.ok && j.dias) _pad = j; else if (j?.error) console.warn('[PAD]', j.error);
   } catch (e) { console.warn('[PAD]', e.message); }
   renderPAD();
 }
 function renderPAD() {
-  const sel = document.getElementById('hdr-fecha-sel')?.value || _padFecha;
-  const kSel = _padKey(sel);
-  let reg = null;
-  _padData.forEach(r => { if (_padKey(r.fecha) <= kSel) reg = r; });   // el día, o el último anterior con registro
   const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
-  set('pad-act-fecha', reg ? reg.fecha : '—');
-  set('pad-ingreso', _padIngreso(reg));
-  set('pad-poza',    reg ? _padPoza(reg.poza_carga, reg.poza_carga_n) : '—');
-  set('pad-av-dia',  reg ? _padPct(reg.avance_dia) : '—');
-  set('pad-av-acum', reg ? _padPct(reg.avance_acum) : '—');
-  set('pad-evac',    reg ? _padPoza(reg.poza_evacuada, reg.poza_evacuada_n) : '—');
-  set('pad-pls',     reg ? _padNum(reg.pls_m3) : '—');
-  set('pad-obs',     reg && reg.obs ? reg.obs : '—');
-  if (typeof marcarEstado === 'function') marcarEstado('pad', reg ? reg.fecha : sel, !!reg);
-  console.log('[PAD]', sel, '→', reg ? reg.fecha + ' | ' + _padIngreso(reg) + ' | acum ' + _padPct(reg.avance_acum) + ' | PLS ' + _padNum(reg.pls_m3) : 'sin registro');
+  const pill = (id, e, p) => { const el = document.getElementById(id); if (!el) return;
+    if (!p) { el.textContent = '—'; el.className = 'pN'; return; }
+    el.textContent = Math.round(e / p * 100) + '%'; el.className = _padPctCls(e, p); };
+  const sel = document.getElementById('hdr-fecha-sel')?.value || _padFecha;
+  if (!_pad || !sel) { if (typeof marcarEstado === 'function' && APPSCRIPT_URL_PAD) marcarEstado('pad', sel, false); return; }
+  const P = _padPeriodo(sel), kSel = _padKey(sel), kIni = _padKey(P.inicio);
+  const nDias = _padDias(P.inicio, P.fin);
+  const delPer = _pad.dias.filter(d => { const k = _padKey(d.fecha); return k >= kIni && k <= kSel; });
+  const hoy = delPer.find(d => d.fecha === sel) || null;
+  // Mineral: hasta la fecha elegida, o hasta el último día cargado si el archivo aún no llega a esa fecha
+  const mHasta = (_pad.ultimo_mineral && _padKey(_pad.ultimo_mineral) < kSel) ? _pad.ultimo_mineral : sel;
+  const delPerM = delPer.filter(d => _padKey(d.fecha) <= _padKey(mHasta));
+  const hoyM = delPerM.find(d => d.fecha === mHasta) || null;
+  const mDia = hoyM ? hoyM.mineral_t : 0, mAcum = delPerM.reduce((s, d) => s + d.mineral_t, 0);
+  const vAcum = delPerM.reduce((s, d) => s + d.volquetes, 0);
+  const transcurridos = Math.min(_padDias(P.inicio, sel), nDias);
+  const diasM = Math.max(0, Math.min(_padDias(P.inicio, mHasta), nDias));
+  const progMDia = P.meta_mineral / nDias, progMAcum = progMDia * diasM;
+  // Au: hasta el último día con lectura (la ley llega con desfase)
+  const conAu = delPer.filter(d => d.au_g);
+  const ultAu = conAu.length ? conAu[conAu.length - 1] : null;
+  const aAcum = conAu.reduce((s, d) => s + d.au_g, 0);
+  const diasAu = ultAu ? Math.min(_padDias(P.inicio, ultAu.fecha), nDias) : 0;
+  const progADia = P.meta_au / nDias, progAAcum = progADia * diasAu;
+  const aDia = ultAu ? ultAu.au_g : null;
+
+  set('pad-per', P.periodo + ' · ' + _padCorto(P.inicio) + '–' + _padCorto(P.fin) + ' (día ' + transcurridos + ' de ' + nDias + ')');
+  set('pad-tv', _pad.parametros?.t_volquete ?? 20);
+  const ultM = [...delPerM].reverse().find(d => d.volquetes);
+  set('pad-act-fecha', ultM ? ultM.fecha : (ultAu ? ultAu.fecha : '—'));
+  set('pad-m-sub', (mHasta !== sel ? 'Último dato ' + _padCorto(mHasta) + ' · ' : '')
+    + (hoyM && hoyM.volquetes ? hoyM.volquetes + (hoyM.volquetes === 1 ? ' volquete' : ' volquetes') : 'sin ingreso') + ' · ' + vAcum + ' en el período');
+  set('pad-m-pd', _padN(progMDia, 1)); set('pad-m-ed', _padN(mDia)); pill('pad-m-pctd', mDia, progMDia);
+  set('pad-m-pa', _padN(progMAcum)); set('pad-m-ea', _padN(mAcum)); pill('pad-m-pcta', mAcum, progMAcum);
+  set('pad-m-pp', _padN(P.meta_mineral)); pill('pad-m-pctp', mAcum, P.meta_mineral);
+  set('pad-a-sub', ultAu ? 'Último dato ' + _padCorto(ultAu.fecha) + (ultAu.fecha !== sel ? ' (ley con desfase)' : '') : 'Sin lecturas en el período');
+  set('pad-a-pd', _padN(progADia, 1)); set('pad-a-ed', _padN(aDia, 1)); pill('pad-a-pctd', aDia || 0, ultAu ? progADia : 0);
+  set('pad-a-pa', _padN(progAAcum)); set('pad-a-ea', _padN(aAcum, 1)); pill('pad-a-pcta', aAcum, progAAcum);
+  set('pad-a-pp', _padN(P.meta_au)); pill('pad-a-pctp', aAcum, P.meta_au);
+  if (typeof marcarEstado === 'function') marcarEstado('pad', ultM ? ultM.fecha : sel, !!(ultM || ultAu));
+  if (document.getElementById('pad-modal')?.classList.contains('open')) renderPADDet();
+  console.log('[PAD]', sel, '→', P.periodo, '| mineral', mAcum, 't de', P.meta_mineral, '| Au', aAcum.toFixed(1), 'g al', ultAu ? ultAu.fecha : '—');
 }
 function openPAD() {
-  const sel = document.getElementById('hdr-fecha-sel')?.value || _padFecha;
-  const kSel = _padKey(sel);
-  const p = sel.split('/'); const d0 = p.length === 3 ? new Date(+p[2], +p[1]-1, +p[0] - 30) : null;
-  const kIni = d0 ? d0.getFullYear() + String(d0.getMonth()+1).padStart(2,'0') + String(d0.getDate()).padStart(2,'0') : '';
-  const rows = _padData.filter(r => { const k = _padKey(r.fecha); return k <= kSel && k >= kIni; });
-  const tb = document.getElementById('pad-det-body');
-  if (tb) {
-    if (!rows.length) tb.innerHTML = '<tr><td colspan="8" style="text-align:center;color:var(--t3)">Sin datos</td></tr>';
-    else {
-      const totV = rows.reduce((s, r) => s + (r.volquetes || 0), 0);
-      const totP = rows.reduce((s, r) => s + (+r.pls_m3 || 0), 0);
-      tb.innerHTML = rows.map(r => '<tr><td class="mono">' + r.fecha + '</td><td>' + _padIngreso(r) + '</td>'
-        + '<td style="text-align:center">' + _padPoza(r.poza_carga, r.poza_carga_n) + '</td>'
-        + '<td class="mono" style="text-align:center">' + _padPct(r.avance_dia) + '</td>'
-        + '<td class="mono" style="text-align:center;font-weight:700">' + _padPct(r.avance_acum) + '</td>'
-        + '<td style="text-align:center">' + _padPoza(r.poza_evacuada, r.poza_evacuada_n) + '</td>'
-        + '<td class="mono" style="text-align:right">' + _padNum(r.pls_m3) + '</td>'
-        + '<td style="font-size:10px;color:var(--t2)">' + (r.obs || '') + '</td></tr>').join('')
-        + '<tr class="tot"><td>TOTAL</td><td>' + totV + ' volquetes</td><td></td><td></td><td></td><td></td>'
-        + '<td class="mono" style="text-align:right">' + _padNum(totP) + '</td><td></td></tr>';
-    }
+  const s = document.getElementById('pad-f-per');
+  if (s && _pad) {
+    const sel = document.getElementById('hdr-fecha-sel')?.value || _padFecha;
+    const actual = _padPeriodo(sel).periodo;
+    const pers = [...(_pad.periodos || [])].reverse();
+    if (!pers.some(p => p.periodo === actual)) pers.unshift(_padPeriodo(sel));
+    s.innerHTML = pers.map(p => '<option' + (p.periodo === actual ? ' selected' : '') + '>' + p.periodo + '</option>').join('');
   }
-  const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
-  set('pad-modal-rango', rows.length ? rows[0].fecha + ' – ' + rows[rows.length-1].fecha : sel);
+  renderPADDet();
   document.getElementById('pad-modal')?.classList.add('open');
+}
+function renderPADDet() {
+  const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+  const tb = document.getElementById('pad-det-body'), tp = document.getElementById('pad-per-body');
+  if (!_pad) { if (tb) tb.innerHTML = '<tr><td colspan="10" style="text-align:center;color:var(--t3)">Sin datos</td></tr>'; return; }
+  const sel = document.getElementById('hdr-fecha-sel')?.value || _padFecha;
+  const nom = document.getElementById('pad-f-per')?.value || _padPeriodo(sel).periodo;
+  const P = (_pad.periodos || []).find(p => p.periodo === nom) || _padPeriodo(sel);
+  const pc = (e, p) => p ? '<span class="' + _padPctCls(e, p) + '">' + Math.round(e / p * 100) + '%</span>' : '—';
+  // resumen por período: prog. hasta la fecha elegida en el período en curso
+  if (tp) tp.innerHTML = [...(_pad.periodos || [])].reverse().map(p => {
+    const n = _padDias(p.inicio, p.fin), kS = _padKey(sel);
+    const enCurso = _padKey(p.inicio) <= kS && kS <= _padKey(p.fin);
+    // período en curso: prog. hasta el último día con dato (igual que en la tarjeta)
+    const hastaM = (_pad.ultimo_mineral && _padKey(_pad.ultimo_mineral) < kS) ? _pad.ultimo_mineral : sel;
+    const auP = _pad.dias.filter(d => d.au_g && _padKey(d.fecha) >= _padKey(p.inicio) && _padKey(d.fecha) <= kS);
+    const hastaA = auP.length ? auP[auP.length - 1].fecha : p.inicio;
+    const frM = enCurso ? Math.max(0, Math.min(_padDias(p.inicio, hastaM), n)) / n : 1;
+    const frA = enCurso ? (auP.length ? Math.min(_padDias(p.inicio, hastaA), n) / n : 0) : 1;
+    const pm = p.meta_mineral * frM, pa = p.meta_au * frA;
+    return '<tr' + (p.periodo === nom ? ' style="font-weight:700"' : '') + '><td>' + p.periodo + (enCurso ? ' <span style="font-size:9px;color:var(--t3)">(en curso)</span>' : '') + '</td>'
+      + '<td class="mono">' + _padCorto(p.inicio) + ' – ' + _padCorto(p.fin) + '</td>'
+      + '<td class="mono" style="text-align:right">' + _padN(pm) + '</td><td class="mono" style="text-align:right">' + _padN(p.mineral_t) + '</td><td style="text-align:center">' + pc(p.mineral_t, pm) + '</td>'
+      + '<td class="mono" style="text-align:right">' + _padN(pa) + '</td><td class="mono" style="text-align:right">' + _padN(p.au_g, 1) + '</td><td style="text-align:center">' + pc(p.au_g, pa) + '</td></tr>';
+  }).join('');
+  const kI = _padKey(P.inicio), kF = _padKey(P.fin);
+  const rows = _pad.dias.filter(d => { const k = _padKey(d.fecha); return k >= kI && k <= kF; });
+  set('pad-modal-rango', P.periodo + ' · ' + P.inicio + ' – ' + P.fin);
+  if (!tb) return;
+  if (!rows.length) { tb.innerHTML = '<tr><td colspan="10" style="text-align:center;color:var(--t3)">Sin datos</td></tr>'; return; }
+  const proc = d => Object.entries(d.procedencias || {}).map(([k, n]) => n > 1 ? k + ' ×' + n : k).join(', ');
+  const tV = rows.reduce((s, d) => s + d.volquetes, 0), tM = rows.reduce((s, d) => s + d.mineral_t, 0);
+  const tS = rows.reduce((s, d) => s + (d.sol_m3 || 0), 0), tA = rows.reduce((s, d) => s + (d.au_g || 0), 0);
+  tb.innerHTML = rows.map(d => '<tr><td class="mono">' + d.fecha + '</td>'
+    + '<td class="mono" style="text-align:center">' + (d.volquetes || '—') + '</td>'
+    + '<td style="font-size:10px">' + (proc(d) || '—') + '</td>'
+    + '<td class="mono" style="text-align:right">' + (d.mineral_t ? _padN(d.mineral_t) : '—') + '</td>'
+    + '<td class="mono" style="text-align:right">' + _padN(d.mineral_acum) + '</td>'
+    + '<td class="mono" style="text-align:right">' + _padN(d.sol_m3, 1) + '</td>'
+    + '<td class="mono" style="text-align:right">' + _padN(d.ley, 3) + '</td>'
+    + '<td class="mono" style="text-align:right">' + _padN(d.abs, 1) + '</td>'
+    + '<td class="mono" style="text-align:right">' + _padN(d.au_g, 1) + '</td>'
+    + '<td class="mono" style="text-align:right;font-weight:700">' + _padN(d.au_acum, 1) + '</td></tr>').join('')
+    + '<tr class="tot"><td>TOTAL</td><td class="mono" style="text-align:center">' + tV + '</td><td></td>'
+    + '<td class="mono" style="text-align:right">' + _padN(tM) + '</td><td></td>'
+    + '<td class="mono" style="text-align:right">' + _padN(tS, 1) + '</td><td></td><td></td>'
+    + '<td class="mono" style="text-align:right">' + _padN(tA, 1) + '</td><td></td></tr>';
 }
 function closePAD() { document.getElementById('pad-modal')?.classList.remove('open'); }
 
